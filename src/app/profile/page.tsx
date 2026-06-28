@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 export default function ProfilePage() {
     const router = useRouter();
-    const [data, setData] = React.useState("nothing")
+    const [data, setData] = React.useState(null)
     const logout = async () => {
         try {
             await axios.get("/api/users/logout")
@@ -17,13 +17,14 @@ export default function ProfilePage() {
             toast.error(error.message)
         }
 
+
     }
 
     const getUserDetails = async () => {
         const res = await axios.get('/api/users/me');
         console.log(res.data);
-        if (res.data?.data?._id) {
-            setData(res.data.data._id);
+        if (res.data?.data) {
+            setData(res.data.data);
         } else {
             toast.error("User data could not be retrieved.");
         }
@@ -34,15 +35,19 @@ export default function ProfilePage() {
             <h1>Profile</h1>
             <hr />
             <p>Profile Page</p>
-            <h2 className="p-2 rounded-md bg-green-400">
-                {data === "nothing" ? (
-                    "No user Data"
-                ) : (
-                    <Link href={`/profile/${data}`} className="underline">
-                        View Profile ({data})
+            {
+                !data ? "No User data" : <div>
+
+                    <h1>Name: {data.username}</h1>
+                    <h1>email: {data.email}</h1>
+                    <Link href={`/profile/${data._id}`} className="underline">
+                        View Profile
                     </Link>
-                )}
-            </h2>
+                </div>
+
+            }
+
+
             <button onClick={logout} className=" bg-red-500 mt-2 text-white rounded-md p-2 text-xl hover:bg-red-400">
                 Logout
             </button>
